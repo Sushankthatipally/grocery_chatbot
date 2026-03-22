@@ -1,0 +1,28 @@
+# Node
+node_modules/
+frontend/node_modules/
+frontend/.next/
+*.tsbuildinfo
+
+# Python
+backend/.venv/
+backend/__pycache__/
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/**/*.pyc
+
+# Local env
+backend/.env
+frontend/.env.local
+
+# Local app data
+backend/uploads/
+backend/*.db
+backend/*.sqlite3
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
