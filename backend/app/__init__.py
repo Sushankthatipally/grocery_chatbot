@@ -1,0 +1,1 @@
+"""GroceryLens backend application package."""
