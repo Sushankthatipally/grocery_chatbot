@@ -1,6 +1,13 @@
 import { ChatWindow } from "@/components/chat-window";
 
-export default function ChatPage() {
+type ChatPageProps = {
+  searchParams?: Promise<{ prompt?: string }>;
+};
+
+export default async function ChatPage({ searchParams }: ChatPageProps) {
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const initialPrompt = resolvedSearchParams?.prompt ?? "";
+
   return (
     <div className="space-y-8">
       <section className="hero-card">
@@ -12,7 +19,7 @@ export default function ChatPage() {
         </p>
       </section>
 
-      <ChatWindow />
+      <ChatWindow initialDraft={initialPrompt} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     mongodb_uri: str = "mongodb://localhost:27017/bills"
     mongodb_database: str = "bills"
+    redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:3000"
     storage_mode: Literal["local", "supabase"] = "local"
     upload_dir: str = "uploads"
@@ -28,6 +29,12 @@ class Settings(BaseSettings):
     tesseract_cmd: str = ""
     max_ocr_pages: int = 5
     max_upload_size_mb: int = 10
+    chat_cache_ttl_seconds: int = 21600
+    telegram_bot_token: str = ""
+    telegram_bot_mode: Literal["off", "polling", "webhook"] = "off"
+    telegram_poll_interval_seconds: int = 5
+    telegram_default_user_id: str = "demo-user"
+    telegram_webhook_secret: str = "change-me"
 
     model_config = SettingsConfigDict(
         env_file=".env",

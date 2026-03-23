@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 import mimetypes
+import re
 from uuid import uuid4
 
 from bson import ObjectId
@@ -49,6 +50,7 @@ async def create_uploaded_bill(db: Database, user_id: str, upload: UploadFile) -
         "raw_text": None,
         "store_name": None,
         "bill_date": None,
+        "month_key": None,
         "total_amount": None,
         "currency": "INR",
         "items": [],
@@ -81,11 +83,13 @@ async def create_uploaded_bill(db: Database, user_id: str, upload: UploadFile) -
         )
 
         normalized_items = _normalize_gemini_items(gemini_analysis.items)
+        month_key = gemini_analysis.bill_date[:7] if gemini_analysis.bill_date else now.strftime("%Y-%m")
 
         update_document = {
             "raw_text": raw_text,
             "store_name": gemini_analysis.store_name,
             "bill_date": gemini_analysis.bill_date,
+            "month_key": month_key,
             "total_amount": _decimal_to_storage(gemini_analysis.total_amount),
             "currency": gemini_analysis.currency or "INR",
             "items": normalized_items,
@@ -95,6 +99,12 @@ async def create_uploaded_bill(db: Database, user_id: str, upload: UploadFile) -
             "status": BillStatus.DONE.value,
         }
         db[RECEIPTS_COLLECTION].update_one({"_id": receipt_id}, {"$set": update_document})
+        try:
+            from app.services.budget_service import sync_budget_alerts
+
+            sync_budget_alerts(db=db, user_id=user_id, month=month_key)
+        except Exception:
+            pass
     except Exception as exc:
         db[RECEIPTS_COLLECTION].update_one(
             {"_id": receipt_id},
@@ -128,9 +138,11 @@ def _normalize_gemini_items(items) -> list[dict]:
                 "id": str(uuid4()),
                 "hsn": item.hsn,
                 "product_name": item.product_name,
+                "normalized_name": _normalize_item_name(item.product_name),
                 "qty": _decimal_to_storage(item.qty),
                 "rate": _decimal_to_storage(item.rate),
                 "total_value": _decimal_to_storage(total_value),
+                "price_per_unit": _decimal_to_storage(item.rate or _safe_divide(total_value, item.qty)),
                 "name": item.product_name,
                 "quantity": _decimal_to_storage(item.qty),
                 "unit_price": _decimal_to_storage(item.rate),
@@ -174,6 +186,20 @@ def _decimal_to_storage(value: Decimal | None) -> str | None:
     if value is None:
         return None
     return format(value, "f")
+
+
+def _safe_divide(total_value: Decimal | None, quantity: Decimal | None) -> Decimal | None:
+    if total_value is None or quantity in (None, Decimal("0")):
+        return None
+    try:
+        return total_value / quantity
+    except Exception:
+        return None
+
+
+def _normalize_item_name(value: str) -> str:
+    normalized = re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
+    return normalized
 
 
 def _coerce_object_id(value: str) -> ObjectId | None:

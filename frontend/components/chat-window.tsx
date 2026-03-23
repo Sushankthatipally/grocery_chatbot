@@ -17,9 +17,13 @@ const starterMessages: ChatMessage[] = [
   }
 ];
 
-export function ChatWindow() {
+type ChatWindowProps = {
+  initialDraft?: string;
+};
+
+export function ChatWindow({ initialDraft = "" }: ChatWindowProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(starterMessages);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(initialDraft);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 

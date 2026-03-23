@@ -31,6 +31,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/dashboard" className="nav-pill">
                 Dashboard
               </Link>
+              <Link href="/dashboard/budgets" className="nav-pill">
+                Budgets
+              </Link>
               <Link href="/chat" className="nav-pill">
                 Chat
               </Link>
